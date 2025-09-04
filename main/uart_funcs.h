@@ -20,7 +20,7 @@
 #define ECHO_TEST_CTS           (UART_PIN_NO_CHANGE)
 
 #define BUF_SIZE                (127)
-#define BAUD_RATE               (115200)
+#define BAUD_RATE               (9600)
 
 // Read packet timeout
 #define PACKET_READ_TICS        (100 / portTICK_PERIOD_MS)

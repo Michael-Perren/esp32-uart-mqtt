@@ -30,7 +30,7 @@ void app_main(void)
     sensors_init(Sensors);
     esp_log_level_set("*", ESP_LOG_INFO);
     //initialize ethernet
-    xTaskCreate(&eth_initialize, "eth_initialize", 4096, NULL, 5, NULL);
+    //xTaskCreate(&eth_initialize, "eth_initialize", 4096, NULL, 5, NULL);
     //Start UART 
     xTaskCreate(uart_app, "uart_init_task", 4096, NULL, ECHO_TASK_PRIO, NULL);
     //Start MQTT 

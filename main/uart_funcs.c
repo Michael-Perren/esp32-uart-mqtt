@@ -66,7 +66,7 @@ void get_sensor_data(sensor_dev * sensor){
             //copy the struct in the sensor device.
             sensor->uart_rx = rxstruct;
             ESP_LOGI(TAG3, "Received %u bytes:\nAddress: 0x%04X Distance: %i", len,sensor->uart_rx.address, sensor->uart_rx.ir_msg);
-            mqtt_send(sensor);//TEST: comment for uart only.
+            //mqtt_send(sensor);//TEST: comment for uart only.
             break;
         } 
         else{
@@ -144,10 +144,10 @@ void uart_init(void)
 Sends data to each sensor using a esp event loop.
 */
 void uart_app(void *pvParameters){
-    while (!has_ip) {
-         vTaskDelay(100 / portTICK_PERIOD_MS);
-    }
-    mqtt_initialize();
+    // while (!has_ip) {
+    //      vTaskDelay(100 / portTICK_PERIOD_MS);
+    // }
+    //mqtt_initialize();
     uart_init();
     while(1){
         for(int i = 0; i < numsensors; ++i){ //sensor device send loop
