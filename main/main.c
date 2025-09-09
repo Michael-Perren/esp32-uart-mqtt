@@ -28,7 +28,7 @@ void app_main(void)
 {
     Sensors = (sensor_dev *)malloc(numsensors*sizeof(sensor_dev));
     sensors_init(Sensors);
-    esp_log_level_set("*", ESP_LOG_INFO);
+    esp_log_level_set("*", ESP_LOG_VERBOSE);
     //initialize ethernet
     //xTaskCreate(&eth_initialize, "eth_initialize", 4096, NULL, 5, NULL);
     //Start UART 

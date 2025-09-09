@@ -30,7 +30,9 @@ esp_event_loop_args_t uartloopargs={
 esp_event_loop_handle_t uartloophandle;
 
 void echo_send(const int port, const uint8_t * data, uint8_t length)
-{
+{   
+    uart_data * test = (uart_data *) data;
+    ESP_LOGI(TAG3, ":\nAddress: 0x%04X Distance: %i", test->address, test->ir_msg);
     if (uart_write_bytes(port, data, length) != length) {
         ESP_LOGE(TAG3, "Send data critical failure.");
         //Uninstall and reinstall the uart driver.
@@ -85,13 +87,16 @@ void get_sensor_data(sensor_dev * sensor){
 void uart_event_handler(void *arg, esp_event_base_t event_base,
                               int32_t event_id, void *event_data)
 {
+    sensor_dev * sensor = (sensor_dev *)event_data; 
+
     switch (event_id) {
-    case UART_EVENT_SEND: 
+    case UART_EVENT_SEND:
+        uart_data data = sensor->uart_tx; 
+        echo_send(uart_num, (uint8_t *)&data, 4);
         ESP_LOGI(TAG3, "Sent msg");
         break;
     case UART_EVENT_RECEIVE:
         //pull sensor device struct from event_data
-        sensor_dev * sensor = (sensor_dev *)event_data; 
         get_sensor_data(sensor);
         ESP_LOGI(TAG3, "Received msg");
         break;
@@ -148,17 +153,39 @@ void uart_app(void *pvParameters){
     //      vTaskDelay(100 / portTICK_PERIOD_MS);
     // }
     //mqtt_initialize();
+    int count = 0;
     uart_init();
     while(1){
-        for(int i = 0; i < numsensors; ++i){ //sensor device send loop
-            ESP_ERROR_CHECK(esp_event_post_to(
-                uartloophandle,      
-                UART_EVENT_BASE,    
-                UART_EVENT_RECEIVE,   
-                &Sensors[i],                 
-                sizeof(sensor_dev),                    
-                portMAX_DELAY));  
+        // echo_send(uart_num,(uint8_t *)&(Sensors[0].uart_tx), 4);
+        
+        if(count < 100){
+            Sensors[0].uart_tx.ir_msg = reserved;
         }
+        else if((count > 100) && (count < 200)){
+            Sensors[0].uart_tx.ir_msg = cancel;
+        }
+        if(count > 200){
+            count = 0;
+        }
+        count = count + 1;
+        ESP_ERROR_CHECK(esp_event_post_to(
+            uartloophandle,      
+            UART_EVENT_BASE,    
+            UART_EVENT_SEND,   
+            &Sensors[0],                 
+            sizeof(sensor_dev),                    
+            portMAX_DELAY));  
+        // for(int i = 0; i < numsensors; ++i){ //sensor device send loop
+        //     ESP_ERROR_CHECK(esp_event_post_to(
+        //         uartloophandle,      
+        //         UART_EVENT_BASE,    
+        //         UART_EVENT_RECEIVE,   
+        //         &Sensors[i],                 
+        //         sizeof(sensor_dev),                    
+        //         portMAX_DELAY));  
+        // }
+        // vTaskDelay(100/portTICK_PERIOD_MS);
+        ESP_LOGI(TAG3, "count : %i", count);
         vTaskDelay(100/portTICK_PERIOD_MS);
     }
 }
